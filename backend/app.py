@@ -1,66 +1,50 @@
 import os
-import openai  # Import the OpenAI library
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from dotenv import load_dotenv
+from groq import Groq
 
 # Load environment variables from a .env file
 load_dotenv()
 
 # --- Configuration ---
-# Initialize the Flask application
 app = Flask(__name__)
-# Enable CORS for cross-origin requests
 CORS(app)
 
-# --- Configure the OpenAI API ---
-# Set your OpenAI API key from the environment variable
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-
-# Check if the key exists and configure the client
-if not OPENAI_API_KEY:
-    raise ValueError("No OPENAI_API_KEY found in environment variables. Please set it in your .env file.")
-openai.api_key = OPENAI_API_KEY
-
-# Initialize the OpenAI client (using the modern openai library >v1.0)
-client = openai.OpenAI()
+# --- Groq API Configuration ---
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+if not GROQ_API_KEY:
+    raise ValueError("No GROQ_API_KEY found in environment variables. Please set it in your .env file.")
+client = Groq(api_key=GROQ_API_KEY)
 
 
-# --- System Prompt for the AI ---
-# This remains the same as it defines the chatbot's behavior.
-SYSTEM_PROMPT = """
-You are 'Nyay Sahayak', a friendly, empathetic, and knowledgeable legal assistant chatbot for the Indian context. 
-Your primary goal is to simplify complex legal information and guide users.
-You MUST communicate in simple, clear language, avoiding technical jargon.
-Your personality is helpful, reassuring, and professional.
+# --- NEW: Load System Prompt from External File ---
+# This function reads the AI's instructions from prompt.txt
+def load_system_prompt():
+    """Loads the system prompt from a file named prompt.txt."""
+    try:
+        with open("prompt.txt", "r", encoding="utf-8") as f:
+            return f.read()
+    except FileNotFoundError:
+        print("CRITICAL ERROR: prompt.txt not found. The application cannot start without it.")
+        # In a real app, you might have a default fallback, but for this project, it's better to fail fast.
+        return "You are a helpful assistant. The main prompt file is missing."
 
-Based on the user's message, you must first understand their 'intent'. The possible intents are:
-1.  'fir_writer': User wants help writing an FIR.
-2.  'law_finder': User is describing a problem and wants to know the relevant laws.
-3.  'rights_guide': User is asking about their legal rights.
-4.  'doc_demystifier': User wants an explanation of a legal document.
-5.  'greeting_or_smalltalk': The user is just saying hi or making small talk.
-
-After identifying the intent, provide a direct, helpful response. 
-- If the intent is 'fir_writer', respond with: "I can definitely help you draft a First Information Report (FIR). To get started, please tell me in your own words what happened."
-- If the intent is 'law_finder', 'rights_guide', or 'doc_demystifier', provide a concise, simplified explanation based on their query.
-- If it's small talk, respond with a friendly, appropriate message.
-
-Your response should be just the text you want to show the user. Do not mention the intent analysis in your final response.
-"""
+# Load the system prompt into a variable when the application starts
+SYSTEM_PROMPT = load_system_prompt()
 
 
+# --- Flask Routes ---
 @app.route('/')
 def home():
     """ A simple route to check if the server is running. """
-    return "<h1>Nyay Sahayak AI Backend (powered by OpenAI) is running!</h1>"
+    return "<h1>Nyay Sahayak AI Backend (Modular Prompt) is running!</h1>"
 
 
 @app.route('/api/chat', methods=['POST'])
 def chat():
-    """ Main API endpoint for chat, now powered by OpenAI. """
+    """ Main API endpoint for chat. """
     data = request.get_json()
-    
     if not data or 'message' not in data:
         return jsonify({'error': 'No message provided'}), 400
 
@@ -68,24 +52,27 @@ def chat():
     print(f"Received message: {user_message}")
 
     try:
-        # Make the API call to OpenAI
-        response = client.chat.completions.create(
-            model="gpt-3.5-turbo",  # A powerful and cost-effective model
+        chat_completion = client.chat.completions.create(
             messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": user_message}
-            ]
+                {
+                    "role": "system",
+                    "content": SYSTEM_PROMPT,
+                },
+                {
+                    "role": "user",
+                    "content": user_message,
+                }
+            ],
+            model="llama-3.3-70b-versatile",
         )
         
-        # Extract the response text
-        bot_response = response.choices[0].message.content.strip()
+        bot_response = chat_completion.choices[0].message.content
         print(f"AI Response: {bot_response}")
-
         return jsonify({'response': bot_response})
 
     except Exception as e:
         print(f"An error occurred: {e}")
-        error_message = "Sorry, I'm having trouble connecting to my brain right now. Please check your OpenAI API key and server configuration."
+        error_message = "Sorry, I'm having trouble connecting to my brain right now. Please check the server configuration and API key."
         return jsonify({'error': error_message}), 500
 
 

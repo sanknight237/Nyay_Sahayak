@@ -1,0 +1,145 @@
+/* --- Learn Module: General Style --- */
+.module-container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 20px;
+    background: #f9f9f9;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.module-container h2 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.module-container > p {
+    text-align: center;
+    color: #666;
+    margin-bottom: 30px;
+    font-size: 1.1rem;
+}
+
+/* --- Tab Navigation --- */
+.learn-tabs {
+    display: flex;
+    justify-content: center;
+    border-bottom: 2px solid #ddd;
+    margin-bottom: 20px;
+}
+
+.tab-link {
+    padding: 10px 20px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #555;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.tab-link:hover {
+    color: #000;
+}
+
+.tab-link.active {
+    color: #0056b3; /* Or your theme color */
+    border-bottom-color: #0056b3;
+}
+
+/* --- Tab Content --- */
+.tab-content {
+    display: none; /* Hide all tabs by default */
+}
+
+.tab-content.active {
+    display: block; /* Show only the active tab */
+}
+
+.tab-content h3 {
+    color: #444;
+    margin-bottom: 10px;
+}
+.tab-content > p {
+    color: #666;
+    margin-bottom: 20px;
+}
+
+
+/* --- Resource Grid & Cards --- */
+.resource-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.resource-card {
+    background: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    overflow: hidden; /* Ensures image corners are rounded */
+    display: flex;
+    flex-direction: column;
+}
+
+.resource-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.card-content {
+    padding: 15px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.card-content h4 {
+    margin-top: 0;
+    color: #333;
+}
+
+.card-content p {
+    color: #666;
+    font-size: 0.95rem;
+    flex-grow: 1; /* Pushes button to the bottom */
+    margin-bottom: 15px;
+}
+
+.btn-view {
+    display: inline-block;
+    padding: 8px 15px;
+    background-color: #007bff;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: 500;
+    text-align: center;
+    transition: background-color 0.3s ease;
+}
+
+.btn-view:hover {
+    background-color: #0056b3;
+}
+
+/* Specific styles for Document Cards */
+.doc-card {
+    text-align: center;
+}
+.doc-icon {
+    font-size: 4rem;
+    color: #6c757d;
+    padding-top: 20px;
+}
+.btn-view.download {
+    background-color: #28a745; /* Green for download */
+}
+.btn-view.download:hover {
+    background-color: #218838;
+}
